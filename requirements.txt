@@ -1,0 +1,10 @@
+torch>=1.10.0
+numpy
+imageio
+tqdm
+matplotlib
+opencv-python
+lpips
+scikit-image
+configargparse
+Pillow

@@ -1,0 +1,11 @@
+EVALUATION RESULTS
+==================================================
+Checkpoint: 3d/mzen/logs/root1_full/checkpoint_phase_C.pth
+Dataset: ./data/MZen_BLEFF/root1
+Number of images: 93
+
+PSNR:  27.4107 ± 2.0938
+SSIM:  0.8588 ± 0.0626
+LPIPS: 0.2133 ± 0.0601
+GSS:   0.9777 ± 0.0089
+LSS:   0.8599 ± 0.0788

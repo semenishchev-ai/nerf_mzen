@@ -99,6 +99,95 @@ Use `render.py` to generate videos from trained checkpoints.
 ```bash
 python3 3d/mzen/render.py --datadir <path_to_data> --expname <experiment_name> --ckpt <path_to_checkpoint>
 ```
+# 5. Experiments
 
-## 5. References
+This section details experimental results and analysis from our implementation of M-Zen.
+
+## 5.1 Experiment: root1_full
+
+### Configuration
+- **Dataset**: `./data/MZen_BLEFF/root1` (93 images)
+- **Training Phases**:
+  - Phase A: 10,000 iterations (wide-field images only)
+  - Phase B: 2,000 iterations (zoom-in registration)
+  - Phase C: 20,000 iterations (joint optimization)
+- **Notes**: Initial experiment
+
+### Results
+| Metric | Value (Mean ± Std) |
+|--------|-------------------|
+| **PSNR** | 27.4107 ± 2.0938 |
+| **SSIM** | 0.8588 ± 0.0626 |
+| **LPIPS** | 0.2133 ± 0.0601 |
+| **GSS** | 0.9777 ± 0.0089 |
+| **LSS** | 0.8599 ± 0.0788 |
+
+### Analysis
+The model achieves reasonable reconstruction quality with moderate PSNR and SSIM values. The geometric similarity scores (GSS) indicate good 3D structure recovery, while the LPIPS score suggests perceptual quality could be improved.
+
+## 5.2 Experiment: root1_full1
+
+### Configuration
+- **Dataset**: `./data/MZen_BLEFF/root1` (93 images)
+- **Training Phases**:
+  - Phase A: 10,000 iterations (wide-field images only)
+  - Phase B: 10,000 iterations (zoom-in registration)
+  - Phase C: 20,000 iterations (joint optimization)
+- **Notes**: Extended Phase B duration to improve zoom-in registration
+
+### Results
+| Metric | Value (Mean ± Std) |
+|--------|-------------------|
+| **PSNR** | 27.2130 ± 2.2027 |
+| **SSIM** | 0.8566 ± 0.0630 |
+| **LPIPS** | 0.2143 ± 0.0599 |
+| **GSS** | 0.9755 ± 0.0122 |
+| **LSS** | 0.8558 ± 0.0689 |
+
+### Analysis
+Surprisingly, increased Phase B iterations did not improve results and slightly degraded performance across most metrics. This suggests potential issues with the zoom-in registration mechanism or optimization stability during Phase B.
+
+## 5.3 Experiment: lego_test
+
+### Configuration
+- **Dataset**: Standard NeRF Lego dataset (adaptation attempt)
+- **Training Phases**: Standard M-Zen pipeline applied
+- **Notes**: Attempt to adapt M-Zen for standard NeRF dataset
+
+### Results
+| Metric | Value (Mean ± Std) |
+|--------|-------------------|
+| **PSNR** | 10.3154 ± 2.0088 |
+| **SSIM** | 0.4250 ± 0.1628 |
+| **LPIPS** | 0.6719 ± 0.1621 |
+| **GSS** | 0.2223 ± 0.1683 |
+| **LSS** | 0.4250 ± 0.1628 |
+
+### Analysis
+**Critical failure**: Results are significantly worse than expected for standard NeRF reconstruction. The extremely low PSNR and poor perceptual metrics (LPIPS) indicate fundamental issues.
+
+### Potential Issues Identified:
+1. **Dataset preprocessing**: The M-Zen pipeline expects specific multi-zoom metadata that may be missing from standard NeRF datasets
+2. **Image quality issues**: Especially problematic for zoomed images collected just by zooming the original images and have lower quality
+3. **Implementation bugs**: Suspected critical bugs affecting all experiments, potentially in Phase B
+4. **Zoom factor handling**: Incorrect application or interpretation of zoom factors during rendering
+
+## 5.4 Overall Observations
+
+1. **Consistency**: Both root1 experiments show similar performance despite different Phase B durations
+2. **Performance gap**: Significant discrepancy between reported paper results and our implementation
+3. **Generalization issues**: Failure on standard NeRF dataset suggests implementation may not be robust to different data configurations
+4. **Metric sensitivity**: GSS and LSS metrics appear more stable than PSNR/SSIM across experiments
+
+### Recommended Next Steps:
+1. Implement comprehensive unit tests for camera model and renderer
+2. Validate dataset loading and preprocessing
+3. Add visualization tools for camera pose debugging
+4. Validate model implementation
+
+**Note**: These experiments highlight the need for thorough debugging and validation before drawing conclusions about the method's effectiveness. The implementation may contain subtle bugs that affect optimization stability and final reconstruction quality.
+
+---
+
+## 6. References
 - **Paper**: M-Zen: Multi-Zoom Enhanced NeRF for 3-D Reconstruction with Unknown Camera Poses
